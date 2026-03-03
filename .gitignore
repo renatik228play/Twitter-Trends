@@ -1,0 +1,6 @@
+bin/
+output/
+*.class
+*.iml
+.idea/
+.DS_Store
