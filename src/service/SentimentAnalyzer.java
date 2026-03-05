@@ -28,5 +28,20 @@ public class SentimentAnalyzer {
         return words;
     }
 
-    // Problem 2: tweetSentiment - TODO
+    /**
+     * Problem 2: Returns average sentiment of sentiment-carrying words,
+     * or null if no words in the tweet carry a sentiment weight.
+     */
+    public Double tweetSentiment(Tweet tweet) {
+        List<String> words = extractWords(tweet.getText());
+        double total = 0.0;
+        int count = 0;
+        for (String word : words) {
+            if (sentiments.containsKey(word)) {
+                total += sentiments.get(word);
+                count++;
+            }
+        }
+        return count > 0 ? total / count : null;
+    }
 }
