@@ -71,8 +71,11 @@ public class TweetGrouper {
                     count++;
                 }
             }
-            // include state even if count == 0 (will fix later)
-            averages.put(stateCode, count > 0 ? total / count : 0.0);
+            // Only include state if at least one tweet had a sentiment score
+            // Zero = neutral sentiment, not unknown — exclude states with no data entirely
+            if (count > 0) {
+                averages.put(stateCode, total / count);
+            }
         }
         return averages;
     }
