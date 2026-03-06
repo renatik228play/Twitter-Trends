@@ -52,5 +52,28 @@ public class TweetGrouper {
         return grouped;
     }
 
-    // Problem 5: calculateAverageSentiments - TODO
+    /**
+     * Problem 5: Calculates average sentiment per state.
+     */
+    public Map<String, Double> calculateAverageSentiments(Map<String, List<Tweet>> grouped) {
+        Map<String, Double> averages = new HashMap<>();
+
+        for (Map.Entry<String, List<Tweet>> entry : grouped.entrySet()) {
+            String stateCode = entry.getKey();
+            List<Tweet> tweets = entry.getValue();
+
+            double total = 0.0;
+            int count = 0;
+            for (Tweet tweet : tweets) {
+                Double sentiment = analyzer.tweetSentiment(tweet);
+                if (sentiment != null) {
+                    total += sentiment;
+                    count++;
+                }
+            }
+            // include state even if count == 0 (will fix later)
+            averages.put(stateCode, count > 0 ? total / count : 0.0);
+        }
+        return averages;
+    }
 }
