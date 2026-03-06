@@ -39,6 +39,18 @@ public class TweetGrouper {
         return closest;
     }
 
-    // Problem 4: groupTweetsByState - TODO
+    /**
+     * Problem 4: Groups tweets by closest state.
+     * Returns Map<stateCode, List<Tweet>>.
+     */
+    public Map<String, List<Tweet>> groupTweetsByState(List<Tweet> tweets) {
+        Map<String, List<Tweet>> grouped = new HashMap<>();
+        for (Tweet tweet : tweets) {
+            String stateCode = closestState(tweet);
+            grouped.computeIfAbsent(stateCode, k -> new ArrayList<>()).add(tweet);
+        }
+        return grouped;
+    }
+
     // Problem 5: calculateAverageSentiments - TODO
 }
