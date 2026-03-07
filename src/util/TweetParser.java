@@ -26,11 +26,15 @@ public class TweetParser {
             // TODO: handle malformed lines more gracefully
             Matcher m = LINE_PATTERN.matcher(line);
             if (m.matches()) {
-                double lat = Double.parseDouble(m.group(1));
-                double lon = Double.parseDouble(m.group(2));
-                String dateTime = m.group(3);
-                String text = m.group(4);
-                tweets.add(new Tweet(lat, lon, dateTime, text));
+                try {
+                    double lat = Double.parseDouble(m.group(1));
+                    double lon = Double.parseDouble(m.group(2));
+                    String dateTime = m.group(3);
+                    String text = m.group(4);
+                    tweets.add(new Tweet(lat, lon, dateTime, text));
+                } catch (NumberFormatException e) {
+                    // skip malformed line
+                }
             }
         }
         return tweets;
