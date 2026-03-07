@@ -37,15 +37,17 @@ public class MapRenderer {
             "font-family=\"Arial\" font-size=\"15\" font-weight=\"bold\" fill=\"#111\">" +
             "Twitter Sentiment: \"%s\"</text>\n", WIDTH / 2, term));
 
-        // Draw state outlines (gray fill for now)
+        // Draw states colored by sentiment
         for (State state : states) {
             if (SKIP.contains(state.getPostalCode())) continue;
+            Double sentiment = sentimentMap.get(state.getPostalCode());
+            String fill = stateColor(sentiment);
             for (List<List<double[]>> polygon : state.getPolygons()) {
                 for (List<double[]> ring : polygon) {
                     String path = buildPath(ring);
                     if (path.isEmpty()) continue;
                     sb.append(String.format(
-                        "  <path d=\"%s\" fill=\"#CCCCCC\" stroke=\"#666\" stroke-width=\"0.7\"/>\n", path));
+                        "  <path d=\"%s\" fill=\"%s\" stroke=\"#666\" stroke-width=\"0.7\"/>\n", path, fill));
                 }
             }
         }
@@ -55,6 +57,21 @@ public class MapRenderer {
         try (PrintWriter pw = new PrintWriter(new FileWriter(outputPath))) { pw.print(sb); }
         System.out.println("Map saved: " + outputPath);
     }
+
+    static String stateColor(Double sentiment) {
+        if (sentiment == null) return "#BBBBBB";
+        double s = Math.max(-1.0, Math.min(1.0, sentiment));
+        if (s >= 0) {
+            int r = 255, g = (int)(255 - s*(255-111)), b = (int)(255 - s*255);
+            return String.format("#%02X%02X%02X", r, Math.max(0,g), Math.max(0,b));
+        } else {
+            double t = -s;
+            int r = (int)(255-t*(255-21)), g = (int)(255-t*(255-101)), b = (int)(255-t*(255-192));
+            return String.format("#%02X%02X%02X", Math.max(0,r), Math.max(0,g), Math.max(0,b));
+        }
+    }
+
+    static String sentimentToColor(Double s) { return stateColor(s); }
 
     private static String buildPath(List<double[]> ring) {
         if (ring.size() < 2) return "";
