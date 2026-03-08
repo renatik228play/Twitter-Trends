@@ -6,6 +6,10 @@ import java.util.*;
 
 /**
  * Phase 2: Groups tweets by state and computes average sentiments.
+ *
+ * Problem 3: Find the closest state to a tweet's location
+ * Problem 4: Group tweets by closest state
+ * Problem 5: Calculate average sentiments per state
  */
 public class TweetGrouper {
 
@@ -20,17 +24,19 @@ public class TweetGrouper {
     public SentimentAnalyzer getAnalyzer() { return analyzer; }
 
     /**
-     * Problem 3: Returns the postal code of the state whose center
-     * is closest (Euclidean distance) to the tweet location.
+     * Problem 3: Returns the two-letter postal code of the state whose
+     * geographic center is closest to the tweet's location.
+     *
+     * Uses Euclidean distance on (lat, lon) as an approximation.
      */
     public String closestState(Tweet tweet) {
         double minDist = Double.MAX_VALUE;
         String closest = null;
 
         for (State state : states) {
-            double dLat = tweet.getLatitude()  - state.getCenterLat();
+            double dLat = tweet.getLatitude() - state.getCenterLat();
             double dLon = tweet.getLongitude() - state.getCenterLon();
-            double dist = dLat * dLat + dLon * dLon;
+            double dist = dLat * dLat + dLon * dLon; // squared distance is sufficient for comparison
             if (dist < minDist) {
                 minDist = dist;
                 closest = state.getPostalCode();
@@ -40,8 +46,8 @@ public class TweetGrouper {
     }
 
     /**
-     * Problem 4: Groups tweets by closest state.
-     * Returns Map<stateCode, List<Tweet>>.
+     * Problem 4: Groups a list of tweets by their closest state.
+     * Returns a Map<stateCode, List<Tweet>>.
      */
     public Map<String, List<Tweet>> groupTweetsByState(List<Tweet> tweets) {
         Map<String, List<Tweet>> grouped = new HashMap<>();
@@ -54,6 +60,8 @@ public class TweetGrouper {
 
     /**
      * Problem 5: Calculates average sentiment per state.
+     * States with no tweets that carry sentiment are excluded from the result.
+     * Returns Map<stateCode, averageSentiment>.
      */
     public Map<String, Double> calculateAverageSentiments(Map<String, List<Tweet>> grouped) {
         Map<String, Double> averages = new HashMap<>();
@@ -71,8 +79,8 @@ public class TweetGrouper {
                     count++;
                 }
             }
+
             // Only include state if at least one tweet had a sentiment score
-            // Zero = neutral sentiment, not unknown — exclude states with no data entirely
             if (count > 0) {
                 averages.put(stateCode, total / count);
             }
