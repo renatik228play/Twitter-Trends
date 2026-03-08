@@ -10,7 +10,7 @@ import java.util.*;
  *
  * - White background, continental US fills the canvas
  * - Alaska and Hawaii shown as inset boxes (bottom-left area)
- * - Each state colored by average sentiment (blue=negative, white=neutral, orange=positive)
+ * - Each state colored by average sentiment (blue (negative) <- white (neutral) -> orange (positive))
  * - Each tweet shown as a colored dot (blue=negative, white=no sentiment, orange=positive)
  */
 public class MapRenderer {
