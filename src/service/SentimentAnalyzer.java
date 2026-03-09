@@ -45,3 +45,4 @@ public class SentimentAnalyzer {
         return count > 0 ? total / count : null;
     }
 }
+
